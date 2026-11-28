@@ -2,12 +2,9 @@
 extends RefCounted
 
 
-func build(template_dir: String) -> Dictionary:
+func get_toolchain_error() -> String:
     if not OS.has_environment("DEVKITPRO"):
-        return {
-            "ok": false,
-            "message": "DEVKITPRO is not set. Install devkitPro/devkitARM and configure its environment first."
-        }
+        return "DEVKITPRO is not set. Install devkitPro/devkitARM and configure its environment before exporting."
 
     var devkitpro := OS.get_environment("DEVKITPRO")
     var devkitarm := OS.get_environment("DEVKITARM")
@@ -16,9 +13,22 @@ func build(template_dir: String) -> Dictionary:
 
     var rules_path := devkitarm.path_join("gba_rules")
     if not FileAccess.file_exists(rules_path):
+        return "Could not find devkitARM gba_rules at: " + rules_path
+
+    var make_output: Array = []
+    var make_exit := OS.execute("make", ["--version"], make_output, true)
+    if make_exit != 0:
+        return "GNU Make could not be started. Install it and ensure the 'make' command is available on PATH."
+
+    return ""
+
+
+func build(template_dir: String) -> Dictionary:
+    var toolchain_error := get_toolchain_error()
+    if not toolchain_error.is_empty():
         return {
             "ok": false,
-            "message": "Could not find gba_rules at: " + rules_path
+            "message": toolchain_error
         }
 
     if not DirAccess.dir_exists_absolute(template_dir):
