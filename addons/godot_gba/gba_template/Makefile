@@ -11,4 +11,5 @@ ASFLAGS := -g $(ARCH)
 LDFLAGS := -g $(ARCH) -Wl,--gc-sections
 LIBS := -lgba
 
+DEVKITARM ?= $(DEVKITPRO)/devkitARM
 include $(DEVKITARM)/gba_rules
