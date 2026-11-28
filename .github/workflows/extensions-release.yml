@@ -1,0 +1,69 @@
+name: Build and Release Extensions
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: "Release tag (for example, extensions-v0.1.0)"
+        required: true
+        type: string
+  push:
+    tags:
+      - "extensions-v*"
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    name: Package C and C++ extension sources
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Create source archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release
+          git archive --format=zip --prefix=c_language/ HEAD:extensions/c_language -o release/c_language-source.zip
+          git archive --format=zip --prefix=cpp_language/ HEAD:extensions/cpp_language -o release/cpp_language-source.zip
+          cat > release/README.txt <<'EOF'
+          GAddons native extension source packages
+
+          These archives contain the current C and C++ GDExtension starter scaffolds.
+          They are source packages, not installable compiled extensions.
+          No .gdextension manifests or platform-specific native libraries are included.
+          EOF
+
+      - name: Determine release tag
+        id: release_tag
+        shell: bash
+        env:
+          INPUT_TAG: ${{ inputs.tag_name }}
+          REF_NAME: ${{ github.ref_name }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            echo "tag=$INPUT_TAG" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=$REF_NAME" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create GitHub Release and upload packages
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.release_tag.outputs.tag }}
+          name: GAddons Extensions ${{ steps.release_tag.outputs.tag }}
+          body: |
+            Source packages for the C and C++ GDExtension starter projects.
+
+            IMPORTANT: These are source scaffolds only. They are not compiled or installable Godot extensions yet. Platform-specific binaries, .gdextension manifests, and actual scripting-language registration are still under development.
+          files: |
+            release/c_language-source.zip
+            release/cpp_language-source.zip
+            release/README.txt
+          fail_on_unmatched_files: true
+          draft: false
+          prerelease: true
