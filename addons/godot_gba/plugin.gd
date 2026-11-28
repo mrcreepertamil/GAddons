@@ -4,7 +4,7 @@ extends EditorPlugin
 const BuildManager = preload("res://addons/godot_gba/build_manager.gd")
 const MENU_ITEM := "Build GBA ROM (experimental)"
 
-var _build_manager: RefCounted
+var _build_manager
 
 
 func _enter_tree() -> void:
