@@ -29,7 +29,9 @@ func build(template_dir: String) -> Dictionary:
 
     var output: Array = []
     var exit_code := OS.execute("make", ["-C", template_dir], output, true)
-    var log := "\n".join(output)
+    var log := ""
+    for line in output:
+        log += str(line) + "\n"
 
     return {
         "ok": exit_code == 0,
