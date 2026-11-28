@@ -4,7 +4,7 @@ This directory is the starting point for a native GDExtension intended to integr
 
 ## Status
 
-<badge>Scaffold only — not loadable yet</badge>
+**Scaffold only — not loadable yet.**
 
 The current source contains only the GDExtension entry point. It does **not** register a scripting language, create `.c` scripts in Godot's New Script dialog, provide a C editor, or compile C code.
 
